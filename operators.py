@@ -763,7 +763,12 @@ class PIXUNWRAP_OT_unwrap_grid(bpy.types.Operator):
 
         selected_faces = [face for face in bm.faces if face.select]
 
-        for quad_group, connected_non_quads in zip(*find_quad_groups(selected_faces)):
+        quad_groups, connected_non_quads_list = find_quad_groups(selected_faces)
+        if not quad_groups:
+            self.report({"ERROR"}, "Selection contains no quad faces. Grid Unwrap requires quads.")
+            return {"CANCELLED"}
+
+        for quad_group, connected_non_quads in zip(quad_groups, connected_non_quads_list):
             # print(
             #     f"UNWRAPPING QUAD ISLAND with {len(quad_group)} quads and {len(connected_non_quads)} attached non-quads"
             # )
@@ -811,9 +816,7 @@ class PIXUNWRAP_OT_unwrap_grid(bpy.types.Operator):
                 use_subsurf_data=False,
                 margin=0.01,
             )
-            # uvs_snap_to_texel_corner(
-            #     non_quad_group, uv_layer, texture_size, skip_pinned=True
-            # )
+            uvs_snap_to_texel_corner(connected_non_quads, uv_layer, texture_size, skip_pinned=True)
             uvs_pin(connected_non_quads, uv_layer)
 
             bpy.ops.view3d.pixunwrap_island_to_free_space(modify_texture=False)
@@ -917,6 +920,7 @@ class PIXUNWRAP_OT_unwrap_basic(bpy.types.Operator):
 
         bpy.ops.view3d.pixunwrap_island_to_free_space(modify_texture=False)
 
+        uvs_snap_to_texel_corner(selected_faces, uv_layer, texture_size)
         uvs_pin(selected_faces, uv_layer)
 
         bmesh.update_edit_mesh(obj.data)
