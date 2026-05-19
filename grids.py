@@ -329,7 +329,6 @@ class Grid:
 
                 column_sizes = [s * new_width / width for s in column_sizes]
                 row_sizes = [s * new_height / height for s in row_sizes]
-                print(f"w:{width} h{height} ROUNDED w:{new_width} h{new_height}")
 
         x_pos = [0] + list(accumulate(column_sizes))
         y_pos = [0] + list(accumulate(row_sizes))
@@ -375,7 +374,6 @@ class Grid:
 
         # TRANSPOSE
         if abs(north_avg.x) > abs(north_avg.y):
-            print(f"TRANSPOSING: NORTH {north_avg} EAST {east_avg}")
             matrix @= Matrix([[0, 1, 0], [1, 0, 0], [0, 0, 1]])
             self.size = Vector2Int(self.size.y, self.size.x)
             north_avg = north_avg.yx
@@ -384,13 +382,11 @@ class Grid:
 
         # FLIP HORIZONTAL
         if east_avg.x < 0:
-            print(f"FLIP HORIZONTAL: {east_avg}")
             matrix = Matrix([[-1, 0, self.size.x - 1], [0, 1, 0], [0, 0, 1]]) @ matrix
             do_transform = True
 
         # FLIP VERTICAL
         if north_avg.y < 0:
-            print(f"FLIP VERTICAL: {north_avg}")
             matrix = Matrix([[1, 0, 0], [0, -1, self.size.y - 1], [0, 0, 1]]) @ matrix
             do_transform = True
 
@@ -542,7 +538,7 @@ class ASCIICanvas:
 
     def resize(self, new_width, new_height):
         if new_height < self.height:
-            self.table = self.table[new_height]
+            self.table = self.table[:new_height]
         elif new_height > self.height:
             for _ in range(new_height - self.height):
                 self.table.append([" "] * self.width)

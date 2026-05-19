@@ -409,6 +409,9 @@ class PIXUNWRAP_OT_transfer_texture(bpy.types.Operator):
         return {"FINISHED"}
 
 
+_swap_eraser_previous_blend = "MIX"
+
+
 class PIXUNWRAP_OT_swap_eraser(bpy.types.Operator):
     """Swap Eraser"""
 
@@ -426,13 +429,13 @@ class PIXUNWRAP_OT_swap_eraser(bpy.types.Operator):
         return context.active_object is not None and context.object.mode == "TEXTURE_PAINT"
 
     def execute(self, context):
-        if not hasattr(self, "previous_blend"):
-            self.previous_blend = "MIX"
-        if bpy.context.tool_settings.image_paint.brush.blend != "ERASE_ALPHA":
-            self.previous_blend = bpy.context.tool_settings.image_paint.brush.blend
-            bpy.context.tool_settings.image_paint.brush.blend = "ERASE_ALPHA"
+        global _swap_eraser_previous_blend
+        brush = bpy.context.tool_settings.image_paint.brush
+        if brush.blend != "ERASE_ALPHA":
+            _swap_eraser_previous_blend = brush.blend
+            brush.blend = "ERASE_ALPHA"
         else:
-            bpy.context.tool_settings.image_paint.brush.blend = self.previous_blend
+            brush.blend = _swap_eraser_previous_blend
 
         return {"FINISHED"}
 
@@ -1343,7 +1346,6 @@ class PIXUNWRAP_OT_hotspot(bpy.types.Operator):
         size_threshold = 0; #1.0 / texture_size  # Threshold for "similar enough" sizes
 
         ideal = island_size * texture_size
-        print(f"Ideal:  {ideal.x:.0f}x{ideal.y:.0f}")
 
         for position, size in hotspot_bounds:
             # Check both normal and transposed orientations

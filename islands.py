@@ -39,6 +39,7 @@ class UVFace:
         center /= len(self.face.loops)
         self.min = mi
         self.max = ma
+        self.center = center
 
 
 class UVIsland:
@@ -376,18 +377,15 @@ def connected_faces(face):
 def find_closest_group(faces, groups):
     output = [list() for _ in range(len(groups))]
     for face in faces:
-        print(f"==== Finding closest group for {face.index}")
         closest_dist = float("inf")
         closest = -1
         for i, group in enumerate(groups):
             for group_face in group:
                 dist = (face.calc_center_bounds() - group_face.calc_center_bounds()).length_squared
-                print(f"distance to {i}/{group_face.index} is {dist}")
                 if dist < closest_dist:
                     closest_dist = dist
                     closest = i
 
-        print(f"Closest distance was {closest_dist} for group {closest}")
         output[closest].append(face)
     return output
 

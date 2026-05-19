@@ -410,7 +410,7 @@ def get_texture_for_faces(obj, faces):
 
 def get_texture_from_material_index(obj, material_index):
     # Early returns if no valid material
-    if len(obj.material_slots) < material_index - 1:
+    if material_index >= len(obj.material_slots):
         return None
 
     mat = obj.material_slots[material_index].material
